@@ -11,7 +11,7 @@
       },
       {
         "id": "dc7f3874e72f47bf9df28f222436a841",
-        "url": "/local/community/clock-weather-card/clock-weather-card.js?v=522634019296",
+        "url": "/local/community/clock-weather-card/clock-weather-card.js?v=522634019-v3.2.0",
         "type": "module"
       },
       {
@@ -26,12 +26,12 @@
       },
       {
         "id": "cf5e5157e25b40e4aab652acc3ebadef",
-        "url": "/local/community/advanced-camera-card/advanced-camera-card.js?v=394082552810",
+        "url": "/local/community/advanced-camera-card/advanced-camera-card.js?v=394082552-v8.3.0",
         "type": "module"
       },
       {
         "id": "9b23e4b7a46a4131bd95f00bdd4a3552",
-        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375523",
+        "url": "/local/community/lovelace-mushroom/mushroom.js?v=444350375-v5.4.0",
         "type": "module"
       },
       {
