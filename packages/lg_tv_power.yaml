@@ -1,0 +1,32 @@
+wake_on_lan:
+
+automation:
+  - id: lg_theatre_tv_wake_on_lan
+    alias: Wake LG Theatre TV
+    triggers:
+      - trigger: webostv.turn_on
+        entity_id: media_player.theatre_theatre_tv
+    actions:
+      - repeat:
+          for_each:
+            - "f4:14:bf:7d:4c:94"
+            - "60:75:6c:52:16:3a"
+          sequence:
+            - action: wake_on_lan.send_magic_packet
+              data:
+                mac: "{{ repeat.item }}"
+
+template:
+  - switch:
+      - name: LG TV Power
+        unique_id: lg_theatre_tv_power
+        icon: mdi:television
+        state: "{{ states('media_player.theatre_theatre_tv') not in ['off', 'standby', 'unavailable', 'unknown'] }}"
+        turn_on:
+          - action: media_player.turn_on
+            target:
+              entity_id: media_player.theatre_theatre_tv
+        turn_off:
+          - action: media_player.turn_off
+            target:
+              entity_id: media_player.theatre_theatre_tv

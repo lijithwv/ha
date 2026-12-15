@@ -456,23 +456,75 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "media_player.theatre_tv",
-                  "name": "Theatre TV",
-                  "features_position": "bottom",
                   "grid_options": {
                     "columns": 6,
-                    "rows": 1
-                  }
+                    "rows": 3
+                  },
+                  "entity": "media_player.livingroomtv_qa65ls03dawxxy",
+                  "name": "Living Room TV",
+                  "icon": "mdi:power",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "icon_tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "media_player.toggle",
+                    "target": {
+                      "entity_id": "media_player.livingroomtv_smartthings"
+                    }
+                  },
+                  "features": [
+                    {
+                      "type": "media-player-playback",
+                      "controls": [
+                        "media_play",
+                        "media_pause",
+                        "volume_mute"
+                      ],
+                      "hide_disabled_controls": false
+                    },
+                    {
+                      "type": "media-player-source"
+                    }
+                  ],
+                  "features_position": "bottom"
                 },
                 {
                   "type": "tile",
-                  "entity": "media_player.livingroomtv_qa65ls03dawxxy",
-                  "name": "Living Room TV",
-                  "features_position": "bottom",
                   "grid_options": {
                     "columns": 6,
-                    "rows": 1
-                  }
+                    "rows": 3
+                  },
+                  "entity": "media_player.theatre_theatre_tv",
+                  "name": "Theatre TV",
+                  "icon": "mdi:power",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "icon_tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.toggle",
+                    "target": {
+                      "entity_id": "switch.lg_tv_power"
+                    }
+                  },
+                  "features": [
+                    {
+                      "type": "media-player-playback",
+                      "controls": [
+                        "media_play",
+                        "media_pause",
+                        "volume_mute"
+                      ],
+                      "hide_disabled_controls": false
+                    },
+                    {
+                      "type": "media-player-source"
+                    }
+                  ],
+                  "features_position": "bottom"
                 },
                 {
                   "type": "button",

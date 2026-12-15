@@ -1,0 +1,11 @@
+# Wake-on-LAN is loaded by packages/lg_tv_power.yaml.
+automation:
+  - id: living_room_samsung_tv_wake_on_lan
+    alias: Wake Living Room Samsung TV
+    triggers:
+      - trigger: samsungtv.turn_on
+        entity_id: media_player.livingroomtv_qa65ls03dawxxy
+    actions:
+      - action: wake_on_lan.send_magic_packet
+        data:
+          mac: "2c:99:75:49:8b:3f"
