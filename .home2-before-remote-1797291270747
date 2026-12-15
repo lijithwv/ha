@@ -1,0 +1,1230 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.dashboard_home2",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "type": "sections",
+          "title": "Home",
+          "path": "desktop2",
+          "icon": "mdi:view-dashboard-edit-outline",
+          "theme": "Frosted Glass",
+          "max_columns": 4,
+          "header": {
+            "layout": "responsive",
+            "badges_position": "top",
+            "badges_wrap": "wrap",
+            "card": {
+              "type": "markdown",
+              "content": "{% set now_dt = now() %}\n{% set greeting = \"Good morning\" if now_dt.hour < 12\n  else \"Good afternoon\" if now_dt.hour < 18\n  else \"Good evening\" %}\n{% set condition = states(\"weather.home_2\") %}\n{% set temp = state_attr(\"weather.home_2\", \"temperature\") %}\n{% set humidity = state_attr(\"weather.home_2\", \"humidity\") %}\n{% set apparent = state_attr(\"weather.home_2\", \"apparent_temperature\") %}\n{% set icon = states(\"sensor.home_mdi_icon_0\") %}\n\n# <ha-icon icon=\"{{ icon }}\"></ha-icon> {{ greeting }}\n### {{ now_dt.strftime(\"%H:%M · %A, %d %B\") }}\n{% if condition not in [\"unknown\", \"unavailable\"] -%}\n{{ condition | replace(\"_\", \" \") | title }}{% if temp is not none %} · {{ temp }}°C{% endif %}{% if apparent is not none %} · Feels like {{ apparent }}°C{% endif %}{% if humidity is not none %} · {{ humidity }}% humidity{% endif %}\n{%- endif %}\n"
+            }
+          },
+          "badges": [
+            {
+              "event_grouping": true,
+              "drop_todayevents_from": "10:00:00",
+              "next_days": 1,
+              "pattern": [
+                {
+                  "icon": "mdi:flower",
+                  "color": "lime",
+                  "type": "organic",
+                  "pattern": "Green Bin"
+                },
+                {
+                  "icon": "mdi:newspaper",
+                  "color": "blue",
+                  "type": "paper"
+                },
+                {
+                  "icon": "mdi:recycle-variant",
+                  "color": "amber",
+                  "type": "recycle",
+                  "pattern": "Yellow Bin"
+                },
+                {
+                  "icon": "mdi:trash-can-outline",
+                  "color": "red",
+                  "type": "waste",
+                  "pattern": "Red Bin"
+                },
+                {
+                  "icon": "mdi:dump-truck",
+                  "color": "purple",
+                  "type": "others"
+                }
+              ],
+              "day_style": "counter",
+              "day_style_format": "yyyy.MM.dd",
+              "card_style": "chip",
+              "alignment_style": "left",
+              "color_mode": "icon",
+              "items_per_row": 1,
+              "refresh_rate": 60,
+              "with_label": true,
+              "layout": "default",
+              "type": "custom:trash-card",
+              "entities": [
+                "calendar.bin_collection"
+              ],
+              "hide_time_range": true,
+              "use_summary": false
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "content": "Entrance  ",
+              "icon": "mdi:door-open",
+              "color": "red",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.entrance_sensor_door",
+                  "state_not": "off"
+                }
+              ],
+              "entity": "binary_sensor.entrance_sensor_door",
+              "label": "Open Door",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-cameras"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "icon": "mdi:door-open",
+              "color": "red",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.laundry_room_sensor_sliding_door_window_2",
+                  "state_not": "off"
+                }
+              ],
+              "entity": "binary_sensor.laundry_room_sensor_sliding_door_window_2",
+              "label": "Open Door",
+              "content": "Laundry",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-cameras"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "icon": "mdi:door-open",
+              "color": "red",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "binary_sensor.living_room_sensor_sliding_door_window",
+                  "state_not": "off"
+                }
+              ],
+              "label": "Open Door",
+              "content": "Living",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-cameras"
+              },
+              "entity": "binary_sensor.living_room_sensor_sliding_door_window"
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "icon": "mdi:garage-open",
+              "color": "red",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.garage_door_simple",
+                  "state_not": "closed"
+                }
+              ],
+              "label": "Open Door",
+              "content": "Garage",
+              "tap_action": {
+                "action": "navigate",
+                "navigation_path": "/dashboard-cameras"
+              },
+              "entity": "cover.smart_garage"
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "content": "Vaccum Error",
+              "icon": "mdi:vacuum",
+              "color": "red",
+              "entity": "sensor.roborock_qrevo_vacuum_error",
+              "visibility": [
+                {
+                  "condition": "or",
+                  "conditions": [
+                    {
+                      "condition": "state",
+                      "entity": "sensor.roborock_qrevo_dock_error",
+                      "state_not": "ok"
+                    },
+                    {
+                      "condition": "state",
+                      "entity": "sensor.roborock_qrevo_vacuum_error",
+                      "state_not": "none"
+                    },
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.roborock_qrevo_water_shortage",
+                      "state_not": "off"
+                    },
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.kunjappan_dock_clean_water_box",
+                      "state_not": "off"
+                    },
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.kunjappan_dock_dirty_water_box",
+                      "state_not": "off"
+                    },
+                    {
+                      "condition": "state",
+                      "entity": "binary_sensor.roborock_qrevo_water_box_attached",
+                      "state_not": "on"
+                    }
+                  ]
+                }
+              ],
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "content": "Git Error",
+              "icon": "mdi:git",
+              "color": "red",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.git_status",
+                  "state": "failed"
+                }
+              ],
+              "tap_action": {
+                "action": "more-info"
+              }
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "icon": "mdi:fire",
+              "color": "red",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "entity": "sensor.home_fire_danger_0",
+              "label": "Fire Danger",
+              "content": "{{ states(\"sensor.home_fire_danger_0\") }}",
+              "visibility": [
+                {
+                  "condition": "state",
+                  "entity": "sensor.home_fire_danger_0",
+                  "state_not": "Moderate"
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.home_fire_danger_0",
+                  "state_not": "unavailable"
+                },
+                {
+                  "condition": "state",
+                  "entity": "sensor.home_fire_danger_0",
+                  "state_not": "unknown"
+                }
+              ]
+            },
+            {
+              "type": "custom:mushroom-template-badge",
+              "icon": "mdi:wind-power",
+              "color": "red",
+              "label": "Wind Gust",
+              "content": "{% set gust = states(\"sensor.home_gust_speed_kilometre\") | float %}\n{% set gust_display = gust ~ ' km/h' %}\n\n{% if gust >= 100 -%}\n  Severe\n{%- elif gust >= 80 %}\n  Damaging\n{%- elif gust >= 60 %}\n  Strong\n{%- elif gust >= 40 %}\n  Windy\n{%- else %}\n  Normal\n{%- endif %}",
+              "visibility": [
+                {
+                  "condition": "numeric_state",
+                  "entity": "sensor.home_gust_speed_kilometre",
+                  "above": 40
+                }
+              ],
+              "tap_action": {
+                "action": "more-info"
+              },
+              "entity": "sensor.home_gust_speed_kilometre"
+            }
+          ],
+          "sections": [
+            {
+              "type": "grid",
+              "column_span": 4,
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Quick controls",
+                  "heading_style": "title",
+                  "icon": "mdi:gesture-tap-button",
+                  "badges": []
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "entity": "cover.smart_garage",
+                  "icon": "mdi:garage-variant",
+                  "hide_state": false,
+                  "state_content": "state",
+                  "vertical": false,
+                  "features": [
+                    {
+                      "type": "cover-open-close"
+                    }
+                  ],
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.front_cams_push_notify",
+                  "name": "Front Cameras Push",
+                  "icon": "mdi:cctv",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.all_cams_push_notify",
+                  "name": "All Cameras Push",
+                  "icon": "mdi:cctv",
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.interior_lights",
+                  "name": "Interior Lights",
+                  "icon": "mdi:home-lightbulb",
+                  "hide_state": false,
+                  "state_content": "state",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.exterior_lights",
+                  "name": "Exterior Lights",
+                  "icon": "mdi:outdoor-lamp",
+                  "state_content": "state",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "script.doors_check",
+                  "name": "Doors Check",
+                  "icon": "mdi:door-closed-lock",
+                  "hide_state": false,
+                  "state_content": "last_triggered",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "toggle"
+                  },
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "sensor.perimeter_status",
+                  "primary": "{{ states('sensor.perimeter_status') == 'Clear' and 'Perimeter clear' or states('sensor.perimeter_status') == 'Not clear' and 'Person detected' or 'Perimeter status unknown' }}",
+                  "secondary": "{% if states(\"sensor.perimeter_status\") == \"Not clear\" %}Active: {{ state_attr(\"sensor.perimeter_status\", \"current_non_clear_camera\") }}{% else %}Last activity: {{ state_attr(\"sensor.perimeter_status\", \"last_non_clear_camera\") }}{% set since = state_attr(\"sensor.perimeter_status\", \"last_non_clear_since\") %}{% if since not in [none, \"unknown\"] %} - {{ relative_time(as_datetime(since)) }} ago{% endif %}{% endif %}\n{{ state_attr(\"sensor.perimeter_status\", \"cameras_monitored\") }} cameras monitored{% set offline = state_attr(\"sensor.perimeter_status\", \"unavailable_cameras\") | int(0) %}{% if offline %} · {{ offline }} unavailable{% endif %}",
+                  "icon": "{{ states('sensor.perimeter_status') == 'Clear' and 'mdi:shield-check' or states('sensor.perimeter_status') == 'Not clear' and 'mdi:shield-alert' or 'mdi:shield-off-outline' }}",
+                  "multiline_secondary": true,
+                  "color": "{{ states('sensor.perimeter_status') == 'Clear' and 'green' or states('sensor.perimeter_status') == 'Not clear' and 'red' or 'amber' }}",
+                  "features_position": "bottom",
+                  "vertical": true,
+                  "visibility": [
+                    {
+                      "condition": "screen",
+                      "media_query": "(min-width: 0px) and (max-width: 767px)"
+                    }
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Lights",
+                  "heading_style": "title",
+                  "icon": "mdi:ceiling-light-multiple",
+                  "badges": []
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "entity": "light.backyard_floodlight",
+                  "name": "Backyard Floodlight",
+                  "state_content": "state",
+                  "vertical": true,
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "entity": "light.porch_light",
+                  "name": "Porch Light",
+                  "hide_state": false,
+                  "state_content": "brightness",
+                  "vertical": true,
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.living_corner_lamp",
+                  "name": "Living Corner Lamp",
+                  "vertical": true,
+                  "features_position": "bottom",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.living_table_lamp",
+                  "name": "Living Table Lamp",
+                  "vertical": true,
+                  "features_position": "bottom",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  },
+                  "entity": "light.theatre_theatre_light",
+                  "name": "Theatre Light",
+                  "vertical": true,
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.anko_wi_fi_sunset_light",
+                  "name": "Theatre Sunset Light",
+                  "vertical": true,
+                  "features_position": "bottom",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "heading",
+                  "heading": "Media",
+                  "heading_style": "title",
+                  "icon": "mdi:television-play",
+                  "badges": []
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 3
+                  },
+                  "entity": "media_player.livingroomtv_qa65ls03dawxxy",
+                  "name": "Living Room TV",
+                  "icon": "mdi:power",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "icon_tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "media_player.toggle",
+                    "target": {
+                      "entity_id": "media_player.livingroomtv_qa65ls03dawxxy"
+                    }
+                  },
+                  "features": [
+                    {
+                      "type": "media-player-playback",
+                      "controls": [
+                        "power",
+                        "media_play",
+                        "media_pause",
+                        "volume_mute"
+                      ],
+                      "hide_disabled_controls": false
+                    },
+                    {
+                      "type": "media-player-source"
+                    }
+                  ],
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 3
+                  },
+                  "entity": "media_player.theatre_theatre_tv",
+                  "name": "Theatre TV",
+                  "icon": "mdi:power",
+                  "vertical": false,
+                  "tap_action": {
+                    "action": "more-info"
+                  },
+                  "icon_tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "switch.toggle",
+                    "target": {
+                      "entity_id": "switch.lg_tv_power"
+                    }
+                  },
+                  "features": [
+                    {
+                      "type": "media-player-playback",
+                      "controls": [
+                        "media_play",
+                        "media_pause",
+                        "volume_mute"
+                      ],
+                      "hide_disabled_controls": false
+                    },
+                    {
+                      "type": "media-player-source"
+                    }
+                  ],
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "button",
+                  "name": "Refresh Plex",
+                  "icon": "mdi:plex",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "plex.refresh_library",
+                    "target": {},
+                    "data": {
+                      "library_name": "MiniMovies"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": 2
+                  }
+                }
+              ],
+              "column_span": 1
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Security",
+                  "heading_style": "title",
+                  "icon": "mdi:shield-home",
+                  "badges": []
+                },
+                {
+                  "type": "custom:mushroom-template-card",
+                  "entity": "sensor.perimeter_status",
+                  "primary": "{{ states('sensor.perimeter_status') == 'Clear' and 'Perimeter clear' or states('sensor.perimeter_status') == 'Not clear' and 'Person detected' or 'Perimeter status unknown' }}",
+                  "secondary": "{% if states(\"sensor.perimeter_status\") == \"Not clear\" %}Active: {{ state_attr(\"sensor.perimeter_status\", \"current_non_clear_camera\") }}{% else %}Last activity: {{ state_attr(\"sensor.perimeter_status\", \"last_non_clear_camera\") }}{% set since = state_attr(\"sensor.perimeter_status\", \"last_non_clear_since\") %}{% if since not in [none, \"unknown\"] %} - {{ relative_time(as_datetime(since)) }} ago{% endif %}{% endif %}\n{{ state_attr(\"sensor.perimeter_status\", \"cameras_monitored\") }} cameras monitored{% set offline = state_attr(\"sensor.perimeter_status\", \"unavailable_cameras\") | int(0) %}{% if offline %} · {{ offline }} unavailable{% endif %}",
+                  "icon": "{{ states('sensor.perimeter_status') == 'Clear' and 'mdi:shield-check' or states('sensor.perimeter_status') == 'Not clear' and 'mdi:shield-alert' or 'mdi:shield-off-outline' }}",
+                  "multiline_secondary": true,
+                  "color": "{{ states('sensor.perimeter_status') == 'Clear' and 'green' or states('sensor.perimeter_status') == 'Not clear' and 'red' or 'amber' }}",
+                  "features_position": "bottom",
+                  "vertical": true,
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "screen",
+                      "media_query": "(min-width: 768px)"
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "title": "Doors",
+                  "show_header_toggle": false,
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "entity": "binary_sensor.entrance_sensor_door",
+                      "name": "Front Main Door",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.laundry_room_sensor_sliding_door_window_2",
+                      "name": "Laundry Sliding Door",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.living_room_sensor_sliding_door_window",
+                      "name": "Living Sliding Door",
+                      "secondary_info": "last-changed"
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "title": "Camera Motion",
+                  "show_header_toggle": false,
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "entity": "binary_sensor.reolink_video_doorbell_poe_motion",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.garage_front_motion",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.east_motion",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.west_motion",
+                      "secondary_info": "last-changed"
+                    },
+                    {
+                      "entity": "binary_sensor.backyard_motion",
+                      "secondary_info": "last-changed"
+                    }
+                  ]
+                },
+                {
+                  "color": "state",
+                  "type": "entities",
+                  "title": "Garage Diagnostics",
+                  "show_header_toggle": false,
+                  "entities": [
+                    {
+                      "entity": "sensor.garage_status",
+                      "name": "Status"
+                    },
+                    {
+                      "entity": "sensor.garage_status_last_changed",
+                      "name": "Last Changed"
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.garage_diagnostic_error",
+                          "state_not": "0"
+                        }
+                      ],
+                      "row": {
+                        "entity": "sensor.garage_diagnostic_error",
+                        "name": "Error"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.garage_diagnostic_camera",
+                          "state_not": "OK"
+                        }
+                      ],
+                      "row": {
+                        "entity": "sensor.garage_diagnostic_camera",
+                        "name": "Camera"
+                      }
+                    }
+                  ],
+                  "grid_options": {
+                    "rows": "auto"
+                  },
+                  "visibility": [
+                    {
+                      "condition": "or",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.garage_diagnostic_error",
+                          "state_not": "Ok"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "sensor.garage_diagnostic_camera",
+                          "state_not": "0"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "entities",
+                  "title": "Alarms",
+                  "show_header_toggle": false,
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "entity": "siren.reolink_video_doorbell_poe_siren"
+                    },
+                    {
+                      "entity": "siren.backyard_siren"
+                    }
+                  ]
+                }
+              ],
+              "column_span": 1
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Weather",
+                  "heading_style": "title",
+                  "icon": "mdi:weather-partly-cloudy",
+                  "badges": []
+                },
+                {
+                  "type": "custom:clock-weather-card",
+                  "entity": "weather.home_2",
+                  "weather_icon_type": "fill",
+                  "date_pattern": "cccc, dd/MM/yyyy",
+                  "show_decimal": true,
+                  "hide_today_section": false,
+                  "show_humidity": true,
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "markdown",
+                  "content": "{{ states(\"sensor.home_uv_forecast_0\") }}"
+                },
+                {
+                  "type": "custom:horizon-card",
+                  "southern_flip": false,
+                  "fields": {
+                    "dawn": false,
+                    "dusk": false
+                  },
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "entities",
+                  "title": "Weather Alerts",
+                  "show_header_toggle": false,
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "entity": "sensor.home_fire_danger_0",
+                      "name": "Fire Danger"
+                    },
+                    {
+                      "entity": "sensor.home_gust_speed_kilometre",
+                      "name": "Wind Gust"
+                    }
+                  ]
+                }
+              ],
+              "column_span": 1
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "Robot Vacuum",
+                  "heading_style": "title",
+                  "icon": "mdi:robot-vacuum",
+                  "badges": []
+                },
+                {
+                  "type": "custom:mushroom-vacuum-card",
+                  "entity": "vacuum.roborock_qrevo",
+                  "icon_animation": true,
+                  "fill_container": false,
+                  "commands": [
+                    "start_pause",
+                    "stop",
+                    "locate",
+                    "clean_spot",
+                    "return_home"
+                  ],
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                },
+                {
+                  "type": "entities",
+                  "title": "Dock Status",
+                  "show_header_toggle": false,
+                  "state_color": true,
+                  "entities": [
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.roborock_qrevo_dock_error",
+                          "state_not": "ok"
+                        }
+                      ],
+                      "row": {
+                        "entity": "sensor.roborock_qrevo_dock_error",
+                        "name": "Dock Error"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.roborock_qrevo_vacuum_error",
+                          "state_not": "none"
+                        }
+                      ],
+                      "row": {
+                        "entity": "sensor.roborock_qrevo_vacuum_error",
+                        "name": "Vacuum Error"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.roborock_qrevo_water_shortage",
+                          "state_not": "off"
+                        }
+                      ],
+                      "row": {
+                        "entity": "binary_sensor.roborock_qrevo_water_shortage",
+                        "name": "Water Shortage"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.kunjappan_dock_clean_water_box",
+                          "state_not": "off"
+                        }
+                      ],
+                      "row": {
+                        "entity": "binary_sensor.kunjappan_dock_clean_water_box",
+                        "name": "Clean Water Box"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.kunjappan_dock_dirty_water_box",
+                          "state_not": "off"
+                        }
+                      ],
+                      "row": {
+                        "entity": "binary_sensor.kunjappan_dock_dirty_water_box",
+                        "name": "Dirty Water Box"
+                      }
+                    },
+                    {
+                      "type": "conditional",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.roborock_qrevo_water_box_attached",
+                          "state_not": "on"
+                        }
+                      ],
+                      "row": {
+                        "entity": "binary_sensor.roborock_qrevo_water_box_attached",
+                        "name": "Water Box Attached"
+                      }
+                    }
+                  ],
+                  "visibility": [
+                    {
+                      "condition": "or",
+                      "conditions": [
+                        {
+                          "condition": "state",
+                          "entity": "sensor.roborock_qrevo_dock_error",
+                          "state_not": "ok"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "sensor.roborock_qrevo_vacuum_error",
+                          "state_not": "none"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.roborock_qrevo_water_shortage",
+                          "state_not": "off"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.kunjappan_dock_clean_water_box",
+                          "state_not": "off"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.kunjappan_dock_dirty_water_box",
+                          "state_not": "off"
+                        },
+                        {
+                          "condition": "state",
+                          "entity": "binary_sensor.roborock_qrevo_water_box_attached",
+                          "state_not": "on"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.kunjappan_dock_strainer_time_left",
+                  "name": "Strainer Tray",
+                  "needle": false,
+                  "min": -100000,
+                  "max": 0,
+                  "severity": {
+                    "green": 10,
+                    "yellow": 0,
+                    "red": -100000
+                  },
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.roborock_qrevo_side_brush_time_left",
+                  "name": "Side Brush",
+                  "needle": false,
+                  "min": -100000,
+                  "max": 0,
+                  "severity": {
+                    "green": 10,
+                    "yellow": 0,
+                    "red": -100000
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Reset the Side Brush time left?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.roborock_qrevo_reset_side_brush_consumable"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.roborock_qrevo_main_brush_time_left",
+                  "name": "Main Brush",
+                  "needle": false,
+                  "min": -100000,
+                  "max": 0,
+                  "severity": {
+                    "green": 10,
+                    "yellow": 0,
+                    "red": -100000
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Reset the Main Brush time left?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.roborock_qrevo_reset_main_brush_consumable"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.roborock_qrevo_sensor_time_left",
+                  "name": "Main Sensor",
+                  "needle": false,
+                  "min": -100000,
+                  "max": 1000,
+                  "severity": {
+                    "green": 10,
+                    "yellow": 0,
+                    "red": -100000
+                  },
+                  "tap_action": {
+                    "action": "perform-action",
+                    "confirmation": {
+                      "text": "Reset the Sensor time left?"
+                    },
+                    "perform_action": "button.press",
+                    "target": {
+                      "entity_id": "button.roborock_qrevo_reset_sensor_consumable"
+                    }
+                  },
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "gauge",
+                  "entity": "sensor.roborock_qrevo_filter_time_left",
+                  "name": "Main Filter",
+                  "needle": false,
+                  "min": -100000,
+                  "max": 0,
+                  "severity": {
+                    "green": 10,
+                    "yellow": 0,
+                    "red": -100000
+                  },
+                  "grid_options": {
+                    "columns": 3,
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "heading",
+                  "heading": "Automation modes",
+                  "heading_style": "title",
+                  "icon": "mdi:calendar-clock",
+                  "badges": []
+                },
+                {
+                  "type": "custom:mushroom-select-card",
+                  "entity": "input_select.house_mode",
+                  "name": "House Mode",
+                  "secondary_info": "last-changed",
+                  "fill_container": true,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "custom:mushroom-select-card",
+                  "entity": "input_select.living_mode",
+                  "name": "Living Mode",
+                  "secondary_info": "last-changed",
+                  "fill_container": true,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "custom:mushroom-select-card",
+                  "entity": "input_select.theatre_mode",
+                  "name": "Theatre Mode",
+                  "secondary_info": "last-changed",
+                  "fill_container": true,
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "input_select.time_phase",
+                  "name": "Time Phase",
+                  "icon": "mdi:theme-light-dark",
+                  "tap_action": {
+                    "action": "none"
+                  },
+                  "features_position": "bottom",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 1
+                  }
+                }
+              ],
+              "column_span": 1
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
+                  "heading": "System",
+                  "heading_style": "title",
+                  "icon": "mdi:cog-outline",
+                  "badges": [],
+                  "grid_options": {
+                    "columns": "full",
+                    "rows": "auto"
+                  }
+                },
+                {
+                  "type": "button",
+                  "name": "Git Backup",
+                  "icon": "mdi:cloud-upload-outline",
+                  "show_name": true,
+                  "show_icon": true,
+                  "show_state": true,
+                  "entity": "sensor.git_status",
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "script.backup_ha_config_to_github",
+                    "target": {}
+                  },
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  }
+                },
+                {
+                  "type": "tile",
+                  "entity": "event.backup_automatic_backup",
+                  "name": "Automatic Backup",
+                  "features_position": "bottom",
+                  "grid_options": {
+                    "columns": 6,
+                    "rows": 2
+                  }
+                }
+              ],
+              "column_span": 2
+            }
+          ],
+          "cards": []
+        },
+        {
+          "type": "sections",
+          "max_columns": 4,
+          "path": "cams",
+          "icon": "mdi:cctv",
+          "sections": [
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "custom:advanced-camera-card",
+                  "cameras": [
+                    {
+                      "camera_entity": "camera.doorbell_cam"
+                    }
+                  ],
+                  "view": {
+                    "default": "image"
+                  }
+                },
+                {
+                  "show_state": true,
+                  "show_name": true,
+                  "camera_view": "auto",
+                  "fit_mode": "cover",
+                  "type": "picture-entity",
+                  "entity": "camera.garage_front_fluent",
+                  "camera_image": "camera.garage_front_fluent"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "show_state": true,
+                  "show_name": true,
+                  "camera_view": "auto",
+                  "fit_mode": "cover",
+                  "type": "picture-entity",
+                  "entity": "camera.garage",
+                  "camera_image": "camera.garage"
+                },
+                {
+                  "show_state": true,
+                  "show_name": true,
+                  "camera_view": "auto",
+                  "fit_mode": "cover",
+                  "type": "picture-entity",
+                  "entity": "camera.backyard_fluent",
+                  "camera_image": "camera.backyard_fluent"
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "show_state": true,
+                  "show_name": true,
+                  "camera_view": "auto",
+                  "fit_mode": "cover",
+                  "type": "picture-entity",
+                  "entity": "camera.east_fluent",
+                  "camera_image": "camera.east_fluent"
+                },
+                {
+                  "show_state": true,
+                  "show_name": true,
+                  "camera_view": "auto",
+                  "fit_mode": "cover",
+                  "type": "picture-entity",
+                  "entity": "camera.west_fluent_lens_1",
+                  "camera_image": "camera.west_fluent_lens_1"
+                }
+              ]
+            }
+          ],
+          "cards": [],
+          "theme": "Frosted Glass"
+        }
+      ]
+    }
+  }
+}

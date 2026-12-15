@@ -2,22 +2,24 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, tzinfo
+import zoneinfo
+from datetime import UTC, datetime
 
 import iso8601
-import zoneinfo
-from homeassistant.components.weather import Forecast, WeatherEntity, WeatherEntityFeature
+from homeassistant.components.weather import (
+    Forecast,
+    WeatherEntity,
+    WeatherEntityFeature,
+)
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import UnitOfSpeed, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from zoneinfo import ZoneInfo
 
 from . import BomDataUpdateCoordinator
+from .conditions import resolve_condition
 from .const import (
     ATTRIBUTION,
     COLLECTOR,
@@ -25,10 +27,11 @@ from .const import (
     COORDINATOR,
     DOMAIN,
     MAP_CONDITION,
-    SHORT_ATTRIBUTION,
     MODEL_NAME,
+    SHORT_ATTRIBUTION,
 )
-from .PyBoM.collector import Collector
+from .PyBoM.const import MAP_MDI_ICON
+from .PyBoM.new_collector import NewApiCollector
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,7 +62,7 @@ class WeatherBase(WeatherEntity):
 
     def __init__(self, hass_data, location_name) -> None:
         """Initialize the sensor."""
-        self.collector: Collector = hass_data[COLLECTOR]
+        self.collector: NewApiCollector = hass_data[COLLECTOR]
         self.coordinator: BomDataUpdateCoordinator = hass_data[COORDINATOR]
         self.location_name: str = location_name
         self._attr_device_info = DeviceInfo(
@@ -76,13 +79,15 @@ class WeatherBase(WeatherEntity):
         self._update_callback()
 
     async def async_forecast_daily(self) -> list[Forecast]:
+        if self.collector.locations_data is None:
+            raise RuntimeError("BoM place details are not loaded")
         tzinfo = zoneinfo.ZoneInfo(self.collector.locations_data["data"]["timezone"])
         return [
             Forecast(
                 datetime=iso8601.parse_date(data["date"]).astimezone(tzinfo).replace(tzinfo=None).isoformat(),
                 native_temperature=data["temp_max"],
-                condition=MAP_CONDITION[data["icon_descriptor"]],
-                templow=data["temp_min"],
+                condition=MAP_CONDITION.get(data["icon_descriptor"]),
+                native_templow=data["temp_min"],
                 native_precipitation=data["rain_amount_max"],
                 precipitation_probability=data["rain_chance"],
             )
@@ -90,21 +95,41 @@ class WeatherBase(WeatherEntity):
         ]
 
     async def async_forecast_hourly(self) -> list[Forecast]:
+        if self.collector.locations_data is None:
+            raise RuntimeError("BoM place details are not loaded")
         tzinfo = zoneinfo.ZoneInfo(self.collector.locations_data["data"]["timezone"])
+        hourly_data = list(self.collector.hourly_forecasts_data["data"])
+        forecast_fields = (
+            "temp",
+            "icon_descriptor",
+            "rain_amount_min",
+            "rain_amount_max",
+            "rain_chance",
+            "wind_direction",
+            "wind_speed_kilometre",
+            "wind_gust_speed_kilometre",
+            "relative_humidity",
+            "uv",
+        )
+        while hourly_data and all(
+            hourly_data[-1].get(field) is None for field in forecast_fields
+        ):
+            hourly_data.pop()
         return [
             Forecast(
                 datetime=iso8601.parse_date(data["time"]).astimezone(tzinfo).replace(tzinfo=None).isoformat(),
                 native_temperature=data["temp"],
-                condition=MAP_CONDITION[data["icon_descriptor"]],
+                condition=MAP_CONDITION.get(data["icon_descriptor"]),
                 native_precipitation=data["rain_amount_max"],
                 precipitation_probability=data["rain_chance"],
                 wind_bearing=data["wind_direction"],
                 native_wind_speed=data["wind_speed_kilometre"],
-                wind_gust_speed=data["wind_gust_speed_kilometre"],
+                native_wind_gust_speed=data["wind_gust_speed_kilometre"],
                 humidity=data["relative_humidity"],
                 uv_index=data["uv"],
+                is_daytime=not data["is_night"],
             )
-            for data in self.collector.hourly_forecasts_data["data"]
+            for data in hourly_data
         ]
 
     @property
@@ -123,6 +148,11 @@ class WeatherBase(WeatherEntity):
         return False
 
     @property
+    def available(self) -> bool:
+        """Do not publish retained observations after a failed refresh."""
+        return self.coordinator.last_update_success and self.collector.last_update_success
+
+    @property
     def native_temperature(self):
         """Return the platform temperature."""
         return self.collector.observations_data["data"]["temp"]
@@ -130,7 +160,8 @@ class WeatherBase(WeatherEntity):
     @property
     def icon(self):
         """Return the icon."""
-        return self.collector.daily_forecasts_data["data"][0]["mdi_icon"]
+        descriptor, _ = self._current_condition()
+        return MAP_MDI_ICON.get(descriptor)
 
     @property
     def native_temperature_unit(self):
@@ -165,9 +196,25 @@ class WeatherBase(WeatherEntity):
     @property
     def condition(self):
         """Return the current condition."""
-        return MAP_CONDITION[
-            self.collector.daily_forecasts_data["data"][0]["icon_descriptor"]
-        ]
+        descriptor, _ = self._current_condition()
+        return MAP_CONDITION.get(descriptor)
+
+    def _current_condition(self):
+        """Select data for the current date or hour, with a bounded cache age."""
+        return resolve_condition(
+            self.collector.daily_forecasts_data,
+            self.collector.hourly_forecasts_data,
+            self.collector._cache,
+            (self.collector.locations_data or {}).get("data", {}).get("timezone"),
+            MAP_CONDITION,
+            datetime.now(UTC),
+        )
+
+    @property
+    def extra_state_attributes(self):
+        """Make a fallback or missing condition visible to dashboards and users."""
+        _, source = self._current_condition()
+        return {"condition_source": source}
 
     async def async_update(self):
         await self.coordinator.async_update()
