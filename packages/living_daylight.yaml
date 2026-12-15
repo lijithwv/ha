@@ -1,0 +1,109 @@
+input_datetime:
+  living_wake_time:
+    name: Living wake time
+    has_date: false
+    has_time: true
+    icon: mdi:alarm
+
+# Track ownership separately from demand, including the midnight corner lamp.
+input_select:
+  living_automatic_lamps:
+    name: Living automatic lamps
+    options: ["Idle", "Corner", "Both"]
+
+automation:
+  - id: living_release_automatic_lamps
+    alias: Living - Release automatic lamps on manual changes
+    triggers:
+      - trigger: state
+        entity_id: light.living_corner_lamp
+        from: "on"
+        to: "off"
+      - trigger: state
+        entity_id: light.living_table_lamp
+        from: ["on", "off"]
+        to: ["on", "off"]
+      - trigger: state
+        entity_id: input_boolean.living_manual_override
+        to: "on"
+    conditions:
+      - condition: template
+        value_template: >
+          {{ is_state('input_boolean.living_manual_override', 'on')
+             or trigger.entity_id == 'light.living_corner_lamp'
+             or (is_state('input_select.living_automatic_lamps', 'Both')
+                 and is_state('light.living_table_lamp', 'off'))
+             or (is_state('input_select.living_automatic_lamps', 'Corner')
+                 and is_state('light.living_table_lamp', 'on')) }}
+    actions:
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.living_automatic_lamps
+        data:
+          option: "Idle"
+
+template:
+  - triggers:
+      - trigger: homeassistant
+        event: start
+        id: start
+      - trigger: time
+        at: input_datetime.living_wake_time
+        id: wake
+      - trigger: time
+        at: "00:00:00"
+      - trigger: state
+        entity_id: input_datetime.living_wake_time
+        to: null
+        id: schedule
+      - trigger: template
+        value_template: "{{ 0 <= states('sensor.light_sensor_65_the_frame_illuminance') | float(-1) < 150 }}"
+        for: "00:05:00"
+        id: dim
+      - trigger: template
+        value_template: "{{ states('sensor.light_sensor_65_the_frame_illuminance') | float(-1) > 250 }}"
+        for: "00:10:00"
+        id: bright
+      - trigger: template
+        value_template: "{{ not is_number(states('sensor.light_sensor_65_the_frame_illuminance')) }}"
+        for: "00:05:00"
+        id: missing
+      - trigger: sun
+        event: sunrise
+        offset: "+01:00:00"
+        id: fallback_end
+    actions:
+      # Keep the restored helper value across restarts. Midnight is the unset default.
+      - if: "{{ trigger.id == 'start' and is_state('input_datetime.living_wake_time', '00:00:00') }}"
+        then:
+          - action: input_datetime.set_datetime
+            target:
+              entity_id: input_datetime.living_wake_time
+            data:
+              time: "06:00:00"
+      - variables:
+          lux: "{{ states('sensor.light_sensor_65_the_frame_illuminance') | float(-1) }}"
+          awake: >
+            {{ now() >= today_at(states('input_datetime.living_wake_time')
+               if has_value('input_datetime.living_wake_time') else '06:00:00') }}
+          early: false
+      - if:
+          - condition: sun
+            before: sunrise
+            before_offset: "+01:00:00"
+        then:
+          - variables:
+              early: true
+    binary_sensor:
+      - name: Living lighting required
+        unique_id: living_lighting_required
+        # Between 150 and 250 lx keep the previous demand.
+        state: >
+          {% if not awake %} false
+          {% elif lux < 0 %} {{ early and trigger.id != 'fallback_end' }}
+          {% elif trigger.id in ['wake', 'schedule', 'start', 'dim', 'bright'] %}
+            {{ lux < 150 or (lux <= 250 and this.state == 'on') }}
+          {% else %} {{ this.state == 'on' }}
+          {% endif %}
+        attributes:
+          awake: "{{ awake }}"

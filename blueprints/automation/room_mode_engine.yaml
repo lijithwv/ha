@@ -30,7 +30,6 @@ blueprint:
          • Example: script.living_mode_handler
     
       3. Configure the blueprint:
-         • Enter the room key (lowercase, no spaces)
          • Specify if room is a bedroom (affects behavior in Sleeping mode)
          • Specify if room intent resets at sunrise
          • Link the mode handler script
@@ -44,6 +43,13 @@ blueprint:
 
   domain: automation
   input:
+    lighting_required:
+      name: Optional daylight demand sensor
+      description: Includes an awake attribute for automatic morning lighting.
+      default: []
+      selector:
+        entity:
+          domain: binary_sensor
     mode_handler:
       name: Mode Handler Script
       description: Script that applies the resolved mode
@@ -101,64 +107,46 @@ triggers:
   - trigger: state
     entity_id: !input manual_override
 
+  - trigger: state
+    entity_id: !input lighting_required
+    id: daylight
+
 mode: restart
-
-action:
+conditions:
+  - condition: state
+    entity_id: !input manual_override
+    state: "off"
+actions:
   - variables:
-      is_bedroom: !input is_bedroom
-      reset_at_sunrise: !input reset_at_sunrise
-      target_script: !input mode_handler
-      
-      room_int: !input room_intent
-      intent: "{{ states(room_int) }}"
-      
-      house_md: !input house_state
-      house: "{{ states(house_md) }}"
-      
-      time_ph: !input time_phase
-      phase: "{{ states(time_ph) }}"
-      
-      manual_ovr: !input manual_override
-      manual: "{{ is_state(manual_ovr, on) }}"
-      
-      # Reset intent logically at sunrise/morning phase
-      effective_intent: >
-        {% if reset_at_sunrise and phase | lower == 'morning' %}
-          Auto
+      bedroom: !input is_bedroom
+      reset: !input reset_at_sunrise
+      handler: !input mode_handler
+      room: !input room_intent
+      house_entity: !input house_state
+      phase_entity: !input time_phase
+      demand: !input lighting_required
+      house: "{{ states(house_entity) }}"
+      phase: "{{ states(phase_entity) | lower }}"
+      intent: "{{ 'auto' if reset and phase == 'morning' else states(room) | lower }}"
+      resolved: >
+        {% if house != 'Home' %}
+          {{ 'sleeping' if bedroom and house == 'Sleeping' else 'off' }}
         {% else %}
-          {{ intent }}
+          {{ phase if intent == 'auto' else intent }}
         {% endif %}
-
-      resolved_mode: >
-        {% if manual %}
-          manual
-        {% elif house != 'Home' %}
-          {% if is_bedroom and house == 'Sleeping' %}
-            sleeping
-          {% else %}
-            off
-          {% endif %}
-        {% elif effective_intent != 'Auto' %}
-          {{ effective_intent | lower }}
-        {% else %}
-          {{ phase | lower }}
-        {% endif %}
-
-  - choose:
-      # 🔴 Manual override → do nothing
-      - conditions:
-          - condition: template
-            value_template: "{{ manual }}"
-        sequence: []
-
-      # 🟢 Normal execution
-      - conditions:
-          - condition: template
-            value_template: "{{ not manual }}"
-        sequence:
-          - service: script.turn_on
-            target:
-              entity_id: "{{ target_script }}"
-            data:
-              variables:
-                mode: "{{ resolved_mode }}"
+      daylight_only: "{{ trigger.id | default('') == 'daylight' }}"
+      automatic: >
+        {{ demand is string and intent == 'auto' and house in ['Home', 'Sleeping']
+           and (phase in ['morning', 'day'] or
+                (phase == 'midnight' and now().hour < 12 and state_attr(demand, 'awake') == true)) }}
+  - condition: template
+    value_template: "{{ not daylight_only or automatic }}"
+  - action: script.turn_on
+    target:
+      entity_id: "{{ handler }}"
+    data:
+      variables:
+        mode: "{{ resolved | trim }}"
+        daylight_only: "{{ daylight_only }}"
+        automatic: "{{ automatic }}"
+        required: "{{ automatic and is_state(demand, 'on') }}"

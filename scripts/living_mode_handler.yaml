@@ -1,95 +1,50 @@
 living_mode_handler:
   alias: Living Mode Handler
-  description: ''
+  mode: queued
   fields:
     mode:
-      description: Mode to be handled
-      example: Auto, Away etc
+      description: Resolved room mode
   sequence:
-  - choose:
-    # Evening
-    - conditions:
-      - condition: template
-        value_template: "{{ mode | lower in ['evening', 'night'] }}"
-      sequence:
-        - parallel:
-          - action: script.living_table_lamp_control
-            data:
-              state: 'on'
-              brightness: 30
-          - action: script.living_corner_lamp_control
-            data:
-              state: 'on'
-              brightness: 100
-          - action: script.living_tv_control
-            data:
-              state: 'on'
-
-    # Midnight
-    - conditions:
-      - condition: template
-        value_template: "{{ mode | lower == 'midnight' }}"
-      sequence:
-        - parallel:
-          - action: script.living_corner_lamp_control
-            data:
-              state: 'on'
-              brightness: 10
-          - action: script.living_table_lamp_control
-            data:
-              state: 'off'
-          - action: script.living_tv_control
-            data:
-              state: 'off'
-
-    # Morning
-    - conditions:
-      - condition: template
-        value_template: "{{ mode | lower in ['morning'] }}"
-      sequence:
-        - parallel:
-          - action: script.living_table_lamp_control
-            data:
-              state: 'on'
-              brightness: 30
-          - action: script.living_corner_lamp_control
-            data:
-              state: 'on'
-              brightness: 100
-          - action: script.living_tv_control
-            data:
-              state: 'on'
-
-    # Movie
-    - conditions:
-      - condition: template
-        value_template: "{{ mode | lower in ['movie', 'party'] }}"
-      sequence:
-        - parallel:
-          - action: script.living_table_lamp_control
-            data:
-              state: 'on'
-              brightness: 30
-              preset: movie
-          - action: script.living_corner_lamp_control
-            data:
-              state: 'on'
-              brightness: 100
-              preset: movie
-          - action: script.living_tv_control
-            data:
-              state: 'on'
-
-    # Off by default
-    default:
-      sequence:
-        - parallel:
-          - action: script.living_table_lamp_control
-            data:
-              state: 'off'
-          - action: script.living_corner_lamp_control
-            data:
-              state: 'off'
-          - action: script.living_tv_control
-            data:
-              state: 'off'
+    - variables:
+        auto_lamps: "{{ automatic | default(false) }}"
+        owner: "{{ states('input_select.living_automatic_lamps') }}"
+        preset: "{{ 'movie' if mode in ['movie', 'party'] else 'normal' }}"
+        full: "{{ mode in ['morning', 'evening', 'night', 'movie', 'party'] }}"
+        target_lamps: >-
+          {%- if auto_lamps %}{{ 'Both' if required else 'Idle' }}
+          {%- elif mode == 'midnight' %}Corner
+          {%- elif full %}Both
+          {%- else %}Idle
+          {%- endif %}
+    - if: "{{ not (daylight_only | default(false)) }}"
+      then:
+        - action: script.turn_on
+          target:
+            entity_id: script.living_tv_control
+          data:
+            variables:
+              state: "{{ 'on' if full else 'off' }}"
+    # Daylight can only take over an idle room or lamps we already control.
+    - condition: template
+      value_template: >
+        {{ not auto_lamps or
+           (target_lamps != owner and
+            (owner in ['Both', 'Corner'] or
+             (target_lamps == 'Both' and is_state('light.living_corner_lamp', 'off')
+              and is_state('light.living_table_lamp', 'off')))) }}
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.living_automatic_lamps
+      data:
+        option: "{{ target_lamps | trim }}"
+    - parallel:
+        - action: script.living_corner_lamp_control
+          data:
+            state: "{{ 'off' if target_lamps == 'Idle' else 'on' }}"
+            brightness: "{{ 10 if target_lamps == 'Corner' else 100 }}"
+            preset: "{{ preset }}"
+        - action: script.living_table_lamp_control
+          data:
+            state: "{{ 'on' if target_lamps == 'Both' else 'off' }}"
+            brightness: 30
+            preset: "{{ preset }}"
