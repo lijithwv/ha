@@ -731,6 +731,11 @@
                   "show_humidity": true,
                   "grid_options": {
                     "columns": "full"
+                  },
+                  "sections": {
+                    "forecast_strip": {
+                      "weather_entity": "weather.home_hourly"
+                    }
                   }
                 },
                 {
